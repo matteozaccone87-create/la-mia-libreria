@@ -692,12 +692,21 @@
       }
 
       list.sort((a, b) => {
-        if (state.sort === 'titleAsc') return (a.title || '').localeCompare(b.title || '');
-        if (state.sort === 'authorAsc') return (a.author || '').localeCompare(b.author || '');
+        if (state.sort === 'titleAsc') return (a.title || '').localeCompare(b.title || '', 'it');
+        if (state.sort === 'authorAsc') return getAuthorSortKey(a.author).localeCompare(getAuthorSortKey(b.author), 'it');
         if (state.sort === 'ratingDesc') return (b.rating || 0) - (a.rating || 0);
         return (b.addedAt || 0) - (a.addedAt || 0);
       });
       return list;
+    }
+
+    function getAuthorSortKey(author) {
+      if (!author) return '';
+      const parts = author.trim().split(/\s+/);
+      if (parts.length < 2) return author.toLowerCase();
+      const lastName = parts[parts.length - 1];
+      const firstNames = parts.slice(0, -1).join(' ');
+      return `${lastName} ${firstNames}`.toLowerCase();
     }
 
     /* ----------------------- RENDER PRINCIPALE ----------------------- */
