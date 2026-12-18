@@ -163,7 +163,9 @@
           <select id="sort-select" class="text-xs font-medium bg-white dark:bg-ios-darkCard border border-slate-200/70 dark:border-zinc-800 rounded-lg px-2 py-1.5 focus:outline-none text-slate-700 dark:text-zinc-200 shrink-0">
             <option value="addedDesc">Più recenti</option>
             <option value="titleAsc">Titolo A-Z</option>
+            <option value="titleDesc">Titolo Z-A</option>
             <option value="authorAsc">Autore A-Z</option>
+            <option value="authorDesc">Autore Z-A</option>
             <option value="ratingDesc">Valutazione</option>
           </select>
         </div>
@@ -700,14 +702,23 @@
       return list;
     }
 
-    function getAuthorSortKey(author) {
-      if (!author) return '';
-      const parts = author.trim().split(/\s+/);
-      if (parts.length < 2) return author.toLowerCase();
-      const lastName = parts[parts.length - 1];
-      const firstNames = parts.slice(0, -1).join(' ');
-      return `${lastName} ${firstNames}`.toLowerCase();
-    }
+      function getAuthorSortKey(author) {
+        if (!author) return '';
+        const parts = author.trim().split(/\s+/);
+        if (parts.length < 2) return author.toLowerCase();
+        const lastName = parts[parts.length - 1];
+        const firstNames = parts.slice(0, -1).join(' ');
+        return `${lastName} ${firstNames}`.toLowerCase();
+      }
+
+      list.sort((a, b) => {
+        if (state.sort === 'titleAsc') return (a.title || '').localeCompare(b.title || '', 'it');
+        if (state.sort === 'titleDesc') return (b.title || '').localeCompare(a.title || '', 'it');
+        if (state.sort === 'authorAsc') return getAuthorSortKey(a.author).localeCompare(getAuthorSortKey(b.author), 'it');
+        if (state.sort === 'authorDesc') return getAuthorSortKey(b.author).localeCompare(getAuthorSortKey(a.author), 'it');
+        if (state.sort === 'ratingDesc') return (b.rating || 0) - (a.rating || 0);
+        return (b.addedAt || 0) - (a.addedAt || 0);
+      });
 
     /* ----------------------- RENDER PRINCIPALE ----------------------- */
     function render() {
